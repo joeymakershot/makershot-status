@@ -144,5 +144,18 @@
   "note": null,
   "who": "Joey",
   "resolved": false
+ },
+ {
+  "id": "mx2g0800s36p",
+  "master": "LDC",
+  "sku": "LDC",
+  "date": "2026-11-28",
+  "action": "Shipped to FBA",
+  "qty": "80",
+  "ecd": "2026-11-30",
+  "tracking": "1Z23A6V80344582928",
+  "note": null,
+  "who": "Joey",
+  "resolved": false
  }
 ]
