@@ -24,7 +24,7 @@
    "description": "FBA stock-outs by Master and listing, inbound, dispositions",
    "order": 1,
    "path": "../r/inventory-outages/",
-   "updated": "2026-11-29T01:12:59Z"
+   "updated": "2026-11-29T03:09:29Z"
   },
   {
    "id": "fba-removals",
@@ -36,5 +36,5 @@
    "updated": "2026-11-28T13:55:55Z"
   }
  ],
- "generated": "2026-11-29T01:12:59Z"
+ "generated": "2026-11-29T03:09:29Z"
 }
