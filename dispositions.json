@@ -157,5 +157,18 @@
   "note": null,
   "who": "Joey",
   "resolved": false
+ },
+ {
+  "id": "mx2svan5lpo4",
+  "master": "LDC",
+  "sku": null,
+  "date": "2026-11-29",
+  "action": "Vendor PO placed",
+  "qty": "1400",
+  "ecd": "2026-12-25",
+  "tracking": null,
+  "note": "Jesse ordered 1,400 units from Amy on 11/29/2026.",
+  "who": "Jesse",
+  "resolved": false
  }
 ]
