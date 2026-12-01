@@ -170,5 +170,18 @@
   "note": "Jesse ordered 1,400 units from Amy on 11/29/2026.",
   "who": "Jesse",
   "resolved": false
+ },
+ {
+  "id": "mx45omlk700v",
+  "master": "LDG",
+  "sku": null,
+  "date": "2026-11-30",
+  "action": "Shipped to FBA",
+  "qty": "110",
+  "ecd": "2026-12-01",
+  "tracking": "1Z23A6V80346463795",
+  "note": null,
+  "who": "Joey",
+  "resolved": false
  }
 ]
