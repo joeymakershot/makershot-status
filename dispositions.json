@@ -274,5 +274,18 @@
   "note": "Jesse shipped 1 case 12/6/2026",
   "who": "Jesse",
   "resolved": false
+ },
+ {
+  "id": "mxcq5s90we7c",
+  "master": "RTL22062",
+  "sku": "RTL22062-amazon",
+  "date": "2026-12-06",
+  "action": "Replenished from AWD",
+  "qty": null,
+  "ecd": null,
+  "tracking": null,
+  "note": "Jesse shipped 1 case 12/6/2026",
+  "who": "Jesse",
+  "resolved": false
  }
 ]
