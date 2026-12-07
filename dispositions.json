@@ -183,5 +183,18 @@
   "note": null,
   "who": "Joey",
   "resolved": false
+ },
+ {
+  "id": "mxcq3q3zrql4",
+  "master": "SPCG04B",
+  "sku": "SPCG04B",
+  "date": "2026-12-06",
+  "action": "Replenished from AWD",
+  "qty": null,
+  "ecd": null,
+  "tracking": null,
+  "note": "Jesse shipped 1 case 12/6/2026",
+  "who": "Jesse",
+  "resolved": false
  }
 ]
