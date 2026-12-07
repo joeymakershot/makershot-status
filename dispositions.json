@@ -261,5 +261,18 @@
   "note": "Jesse shipped 1 case 12/6/2026",
   "who": "Jesse",
   "resolved": false
+ },
+ {
+  "id": "mxcq5j2u0b1l",
+  "master": "SPCJ06B",
+  "sku": "SPCJ06B",
+  "date": "2026-12-06",
+  "action": "Replenished from AWD",
+  "qty": null,
+  "ecd": null,
+  "tracking": null,
+  "note": "Jesse shipped 1 case 12/6/2026",
+  "who": "Jesse",
+  "resolved": false
  }
 ]
