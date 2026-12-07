@@ -144,7 +144,9 @@
     attributed to a different, genuinely-low sibling just because they share a Master) that still have FBA
     stock but are either projected to run out soon (based on the recent snapshot trend) or already down to
     a thin cushion, where that same SKU has AWD units sitting idle and no AWD&rarr;FBA move is already
-    recorded &mdash; it does not touch dispositions or inventory, it only reads the same snapshots.
+    recorded. &ldquo;+ log a move&rdquo; there records a note (same dispositions.json as above) and tucks
+    the row into a calmer &ldquo;waiting to confirm&rdquo; list; it clears on its own once a future nightly
+    rebuild&rsquo;s fresh Amazon data no longer shows the shortage, or resolve it yourself with &ldquo;done&rdquo;.
     <span class="keylink" onclick="resetKey()">Reset editor key</span>
   </div>
 </div>
@@ -295,9 +297,72 @@ async function resolveDispo(id) {
   try {
     await commitDisp(`Disposition resolved: ${e.master} (${e.who})`);
     render(document.getElementById('q').value);
+    renderAwdAlert();
   } catch (err) {
     e.resolved = false; delete e.resolvedAt;
     alert('Could not save: ' + err.message);
+  }
+}
+
+// ---------- quick "I moved it" note for the AWD alert ----------
+// A lighter-weight sibling of saveDispo/dispoForm above, for the AWD->FBA
+// alert specifically: Jesse just wants to click, type one note, and have it
+// drop out of the urgent list. Stored as the same kind of entry in the same
+// dispositions.json (master = catalog Master, sku = the exact pool SKU the
+// note is about), so if that Master later becomes a real stockout, this same
+// note already shows up under it in the sections above. Unlike the full
+// dispoForm, this never literally deletes the row -- it moves it into a
+// calmer "logged, pending confirmation" list on the page, which clears on
+// its own, with no further editing, once a future nightly rebuild's fresh
+// Amazon data no longer qualifies that pool for the alert (AWD depleted,
+// replenishment showing, or FBA stock recovered). "done" resolves it early
+// by hand if you don't want to wait for that confirmation.
+function awdDispoFor(o) {
+  if (!DISP.loaded) return [];
+  return DISP.entries.filter(e => !e.resolved && e.master === o.master
+    && (!e.sku || e.sku === o.pool));
+}
+
+function awdDispoForm(o) {
+  const who = store.get('msDashWho') || '';
+  const id = `df-awd-${esc(o.pool)}`;
+  return `<div class="dform" id="${id}">
+    <label>Note <input name="note" class="wide" placeholder="e.g. 1 case shipped from AWD 12/6"></label>
+    <label>Qty <input name="qty" type="number" min="1" style="width:70px"></label>
+    <label>Who <input name="who" style="width:80px" value="${esc(who)}"></label>
+    <button class="save" onclick="saveAwdDispo('${esc(o.master)}','${esc(o.pool)}', document.getElementById('${id}'))">Save</button>
+    <div class="err"></div>
+  </div>`;
+}
+
+function toggleAwdForm(pool) {
+  document.getElementById('df-awd-' + pool).classList.toggle('open');
+}
+
+async function saveAwdDispo(master, pool, form) {
+  const err = form.querySelector('.err');
+  err.textContent = '';
+  const f = n => form.querySelector(`[name=${n}]`).value.trim();
+  const note = f('note');
+  if (!note) { err.textContent = 'Add a short note.'; return; }
+  const who = f('who') || 'unknown';
+  store.set('msDashWho', who);
+  const entry = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    master, sku: pool,
+    date: TODAY, action: 'Replenished from AWD', qty: f('qty') || null,
+    ecd: null, tracking: null, note, who, resolved: false,
+  };
+  const btn = form.querySelector('button.save');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  DISP.entries.push(entry);
+  try {
+    await commitDisp(`AWD move logged: ${pool} — ${note} (${who})`);
+    renderAwdAlert();
+  } catch (e) {
+    DISP.entries = DISP.entries.filter(x => x.id !== entry.id);
+    err.textContent = 'Save failed: ' + e.message;
+    btn.disabled = false; btn.textContent = 'Save';
   }
 }
 
@@ -335,6 +400,7 @@ function dispoForm(master) {
         <option value="">—</option>
         <option>Shipped to FBA</option>
         <option>Shipped to AWD</option>
+        <option>Replenished from AWD</option>
         <option>Vendor PO placed</option>
         <option>Restock planned</option>
         <option>Will not restock yet</option>
@@ -422,7 +488,7 @@ function renderStats(naCount, imCount) {
       <svg viewBox="0 0 100 48" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#b91c1c" stroke-width="1.6"/></svg></div>`;
 }
 
-function awdRow(o) {
+function awdRow(o, pending) {
   const risk = o.reason === 'trend'
     ? `~${o.days_remaining}d left at current pace`
     : `only ${o.fba_avail} left in FBA`;
@@ -430,6 +496,7 @@ function awdRow(o) {
   const covers = o.listings.length > 1
     ? `<div style="flex-basis:100%;font-size:11px;color:var(--muted)">covers ${o.listings.length} listings: ${o.listings.map(esc).join(', ')}</div>`
     : '';
+  const dispos = pending ? awdDispoFor(o).map(dispoHtml).join('') : '';
   return `<div class="awd-row">
     <span class="msku">${esc(o.pool)}</span>
     <span class="mname">${esc(o.name)}${o.family?` <span class="fam">&middot; ${esc(o.family)}</span>`:''}${masterNote}${o.phaseout?' <span class="fam">(phase-out — sell-through)</span>':''}</span>
@@ -440,6 +507,9 @@ function awdRow(o) {
       ${o.awd_inbound ? `<span class="pill inb">${o.awd_inbound} more inbound to AWD</span>` : ''}
     </span>
     ${covers}
+    ${pending
+      ? `<div class="dispobar" style="padding:4px 0 0">${dispos}</div>`
+      : `<div style="flex-basis:100%"><button class="addbtn" onclick="toggleAwdForm('${esc(o.pool)}')">+ log a move</button></div>${awdDispoForm(o)}`}
   </div>`;
 }
 
@@ -447,14 +517,27 @@ function renderAwdAlert() {
   const el = document.getElementById('awdAlert');
   const ops = DATA.awd_opportunities || [];
   if (!ops.length) { el.innerHTML = ''; return; }
-  el.innerHTML = `<div class="awd-card">
-    <h3>&#9888; Move inventory: AWD &rarr; FBA (${ops.length})</h3>
+  const pending = ops.filter(o => awdDispoFor(o).length > 0);
+  const active = ops.filter(o => awdDispoFor(o).length === 0);
+  let html = `<div class="awd-card">
+    <h3>&#9888; Move inventory: AWD &rarr; FBA (${active.length})</h3>
     <div class="sub2">FBA stock is projected to run out within ${DATA.awd_runout_risk_days} days
       (based on the change over the last ${DATA.awd_trend_window_days} days), or is already at
       ${DATA.awd_low_stock_floor} units or fewer &mdash; and AWD has units sitting idle with no
       AWD&rarr;FBA move already recorded.</div>
-    ${ops.map(awdRow).join('')}
+    ${active.length ? active.map(o => awdRow(o, false)).join('')
+      : '<div style="padding:4px 0;color:var(--muted);font-size:13px">Nothing left to move right now.</div>'}
   </div>`;
+  if (pending.length) {
+    html += `<div class="awd-card" style="background:#f8fafc;border-color:var(--line)">
+      <h3 style="color:var(--muted);font-size:14px">Logged &mdash; waiting to confirm on Amazon&rsquo;s side (${pending.length})</h3>
+      <div class="sub2">A move was logged for these. They&rsquo;ll drop off on their own once a future
+        snapshot shows it landed (AWD down, replenishment showing, or FBA stock recovered) &mdash; or
+        click &ldquo;done&rdquo; to resolve one yourself now.</div>
+      ${pending.map(o => awdRow(o, true)).join('')}
+    </div>`;
+  }
+  el.innerHTML = html;
 }
 
 function renderChanges() {
@@ -499,7 +582,7 @@ document.getElementById('q').addEventListener('input', e => render(e.target.valu
 renderAwdAlert();
 renderChanges();
 render('');
-loadDisp().then(() => render(document.getElementById('q').value));
+loadDisp().then(() => { render(document.getElementById('q').value); renderAwdAlert(); });
 </script>
 </body>
 </html>
