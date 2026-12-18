@@ -391,18 +391,5 @@
   "note": "Jesse shipped 1 case 12/6/2026",
   "who": "Jesse",
   "resolved": false
- },
- {
-  "id": "mzjcrrhimr5m",
-  "master": "RTL35761a",
-  "sku": null,
-  "date": "2026-12-18",
-  "action": "Other (see note)",
-  "qty": "0",
-  "ecd": null,
-  "tracking": null,
-  "note": "Checked basement \u2014 0 units on hand, nothing available to ship. Needs a new production PO before this can restock (basement estimate from the Dec 1 outage-prevention plan was only ~6 units, now confirmed empty).",
-  "who": "Joey",
-  "resolved": false
  }
 ]
